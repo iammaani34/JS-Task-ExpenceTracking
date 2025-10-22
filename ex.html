@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'gradient': 'gradient 3s ease infinite',
+                    },
+                    keyframes: {
+                        gradient: {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            },
+                        },
+                    },
+                    colors: {
+                        primary: '#ff6b6b',
+                        secondary: '#4ecdc4',
+                        accent: '#45b7d1',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style type="text/css">
+        .gradient-text {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+        
+        .dark .gradient-text {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .feature-card, .expense-form, .stat-card, .expense-list, 
+        .chart-card, .filters, .modal-content {
+            backdrop-filter: blur(10px);
+        }
+        
+        .dark .feature-card, .dark .expense-form, .dark .stat-card, 
+        .dark .expense-list, .dark .chart-card, .dark .filters {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .light .feature-card, .light .expense-form, .light .stat-card, 
+        .light .expense-list, .light .chart-card, .light .filters {
+            background: rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark .modal-content {
+            background: #1a1a1a;
+        }
+        
+        .light .modal-content {
+            background: #f5f5f5;
+            color: #333;
+        }
+    </style>
+</head>
+<body class="dark:bg-gradient-to-br dark:from-gray-900 dark:to-gray-800 light:bg-gradient-to-br light:from-gray-100 light:to-gray-200 dark:text-white light:text-gray-800 transition-all duration-300 min-h-screen">
+    <button class="theme-toggle fixed top-5 right-5 bg-gray-800 dark:bg-gray-300 dark:text-gray-800 text-white rounded-full w-12 h-12 cursor-pointer text-xl transition-all duration-300 z-50" onclick="toggleTheme()">🌙</button>
+
+    <div class="container max-w-6xl mx-auto p-5">
+        <div class="header text-center py-5 border-b border-gray-700 dark:border-gray-300 mb-8">
+            <h1 class="text-4xl font-bold mb-3 gradient-text">💰 Expense Tracker</h1>
+            <nav class="nav-tabs flex justify-center gap-2 my-5 flex-wrap">
+                <button class="tab-btn py-3 px-6 bg-gray-800 dark:bg-gray-200 dark:text-gray-800 text-white rounded-full cursor-pointer transition-all duration-300 font-medium active" onclick="showTab('home')">🏠 Home</button>
+                <button class="tab-btn py-3 px-6 bg-gray-800 dark:bg-gray-200 dark:text-gray-800 text-white rounded-full cursor-pointer transition-all duration-300 font-medium" onclick="showTab('add')">➕ Add Expense</button>
+                <button class="tab-btn py-3 px-6 bg-gray-800 dark:bg-gray-200 dark:text-gray-800 text-white rounded-full cursor-pointer transition-all duration-300 font-medium" onclick="showTab('history')">📋 History</button>
+                <button class="tab-btn py-3 px-6 bg-gray-800 dark:bg-gray-200 dark:text-gray-800 text-white rounded-full cursor-pointer transition-all duration-300 font-medium" onclick="showTab('charts')">📊 Charts</button>
+                <button class="tab-btn py-3 px-6 bg-gray-800 dark:bg-gray-200 dark:text-gray-800 text-white rounded-full cursor-pointer transition-all duration-300 font-medium" onclick="showTab('reports')">📈 Reports</button>
+            </nav>
+        </div>
+
+        <!-- Home Tab -->
+        <div id="home" class="tab-content active">
+            <div class="home-content text-center py-10 px-5">
+                <h2 class="text-3xl font-bold mb-5">Welcome to Your Personal Expense Tracker</h2>
+                <p class="text-lg mb-10">Take control of your finances with our comprehensive expense tracking solution. Monitor your spending, analyze patterns, and make informed financial decisions.</p>
+
+                <div class="feature-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
+                    <div class="feature-card rounded-xl p-6 transition-all duration-300">
+                        <div class="feature-icon text-5xl mb-5 text-primary">💳</div>
+                        <h3 class="text-xl font-semibold mb-3">Easy Expense Entry</h3>
+                        <p class="text-gray-600 dark:text-gray-300">Quickly add expenses with amount, description, and category. Smart date handling with default to today.</p>
+                    </div>
+                    <div class="feature-card rounded-xl p-6 transition-all duration-300">
+                        <div class="feature-icon text-5xl mb-5 text-primary">📊</div>
+                        <h3 class="text-xl font-semibold mb-3">Visual Analytics</h3>
+                        <p class="text-gray-600 dark:text-gray-300">Interactive pie and bar charts show spending patterns by category and time periods.</p>
+                    </div>
+                    <div class="feature-card rounded-xl p-6 transition-all duration-300">
+                        <div class="feature-icon text-5xl mb-5 text-primary">🔍</div>
+                        <h3 class="text-xl font-semibold mb-3">Smart Filtering</h3>
+                        <p class="text-gray-600 dark:text-gray-300">Search and filter expenses by category, date range, or keywords to find exactly what you need.</p>
+                    </div>
+                    <div class="feature-card rounded-xl p-6 transition-all duration-300">
+                        <div class="feature-icon text-5xl mb-5 text-primary">💾</div>
+                        <h3 class="text-xl font-semibold mb-3">Data Persistence</h3>
+                        <p class="text-gray-600 dark:text-gray-300">All your data is safely stored locally and persists between sessions. Export to CSV or JSON anytime.</p>
+                    </div>
+                    <div class="feature-card rounded-xl p-6 transition-all duration-300">
+                        <div class="feature-icon text-5xl mb-5 text-primary">🎨</div>
+                        <h3 class="text-xl font-semibold mb-3">Customizable Interface</h3>
+                        <p class="text-gray-600 dark:text-gray-300">Switch between dark and light themes for comfortable viewing in any environment.</p>
+                    </div>
+                    <div class="feature-card rounded-xl p-6 transition-all duration-300">
+                        <div class="feature-icon text-5xl mb-5 text-primary">📱</div>
+                        <h3 class="text-xl font-semibold mb-3">Responsive Design</h3>
+                        <p class="text-gray-600 dark:text-gray-300">Works perfectly on desktop, tablet, and mobile devices with touch-friendly interfaces.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Expense Tab -->
+        <div id="add" class="tab-content">
+            <div class="expense-form rounded-xl p-8 mb-8">
+                <h2 class="text-2xl font-bold mb-6">Add New Expense</h2>
+                <div class="form-row grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                    <div class="form-group">
+                        <label for="amount" class="block mb-2 font-medium text-primary">Amount ($)</label>
+                        <input type="number" id="amount" step="0.01" min="0" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="category" class="block mb-2 font-medium text-primary">Category</label>
+                        <select id="category" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50" required>
+                            <option value="">Select Category</option>
+                            <option value="Food">🍕 Food</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Entertainment">🎬 Entertainment</option>
+                            <option value="Bills">📋 Bills</option>
+                            <option value="Healthcare">🏥 Healthcare</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group mb-5">
+                    <label for="description" class="block mb-2 font-medium text-primary">Description</label>
+                    <input type="text" id="description" placeholder="Enter expense description" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50" required>
+                </div>
+                <div class="form-group mb-5">
+                    <label for="date" class="block mb-2 font-medium text-primary">Date</label>
+                    <input type="date" id="date" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50" required>
+                </div>
+                <button class="btn py-3 px-6 bg-gradient-to-r from-primary to-secondary text-white rounded-lg cursor-pointer text-lg font-medium transition-all duration-300 hover:shadow-lg" onclick="addExpense()">Add Expense</button>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" id="quickStats">
+                <!-- Stats will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <div class="filters rounded-xl p-6 mb-8">
+                <h3 class="text-xl font-bold mb-5">Filters & Search</h3>
+                <div class="filter-row grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+                    <div class="form-group">
+                        <label for="filterCategory" class="block mb-2 font-medium">Filter by Category</label>
+                        <select id="filterCategory" onchange="filterExpenses()" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                            <option value="">All Categories</option>
+                            <option value="Food">🍕 Food</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Entertainment">🎬 Entertainment</option>
+                            <option value="Bills">📋 Bills</option>
+                            <option value="Healthcare">🏥 Healthcare</option>
+                            <option value="Education">📚 Education</option>
+                            <option value="Other">📦 Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="filterDateFrom" class="block mb-2 font-medium">From Date</label>
+                        <input type="date" id="filterDateFrom" onchange="filterExpenses()" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                    </div>
+                    <div class="form-group">
+                        <label for="filterDateTo" class="block mb-2 font-medium">To Date</label>
+                        <input type="date" id="filterDateTo" onchange="filterExpenses()" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                    </div>
+                    <div class="form-group relative">
+                        <label for="searchExpense" class="block mb-2 font-medium">Search</label>
+                        <input type="text" id="searchExpense" placeholder="Search expenses..." oninput="filterExpenses()" class="w-full p-3 pl-10 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                        <span class="search-icon absolute left-3 bottom-3 text-gray-500">🔍</span>
+                    </div>
+                </div>
+                <div class="export-buttons flex gap-3 mt-5 flex-wrap">
+                    <button class="btn py-2 px-4 bg-gray-600 text-white rounded-lg cursor-pointer transition-all duration-300" onclick="exportToCSV()">📊 Export CSV</button>
+                    <button class="btn py-2 px-4 bg-gray-600 text-white rounded-lg cursor-pointer transition-all duration-300" onclick="exportToJSON()">📁 Export JSON</button>
+                    <button class="btn py-2 px-4 bg-red-600 text-white rounded-lg cursor-pointer transition-all duration-300" onclick="clearAllData()">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="expense-list rounded-xl p-5 max-h-96 overflow-y-auto" id="expenseList">
+                <!-- Expense items will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Charts Tab -->
+        <div id="charts" class="tab-content">
+            <div class="charts-container grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+                <div class="chart-card rounded-xl p-5">
+                    <h3 class="chart-title text-center mb-5 text-xl font-bold text-primary">Category Distribution</h3>
+                    <canvas id="pieChart" width="400" height="400"></canvas>
+                </div>
+                <div class="chart-card rounded-xl p-5">
+                    <h3 class="chart-title text-center mb-5 text-xl font-bold text-primary">Monthly Spending Trend</h3>
+                    <canvas id="barChart" width="400" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <div class="stats-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8" id="reportStats">
+                <!-- Report stats will be populated by JavaScript -->
+            </div>
+            <div class="chart-card rounded-xl p-5">
+                <h3 class="chart-title text-center mb-5 text-xl font-bold text-primary">Detailed Category Breakdown</h3>
+                <div id="categoryBreakdown">
+                    <!-- Category breakdown will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal fixed inset-0 w-full h-full bg-black bg-opacity-80 z-50 backdrop-blur-sm hidden">
+        <div class="modal-content absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 rounded-xl p-8 min-w-md max-w-90vw">
+            <div class="modal-header flex justify-between items-center mb-5">
+                <h3 class="text-xl font-bold">Edit Expense</h3>
+                <button class="close bg-transparent border-none text-2xl cursor-pointer text-gray-500 hover:text-primary" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="form-group mb-4">
+                <label for="editAmount" class="block mb-2 font-medium">Amount ($)</label>
+                <input type="number" id="editAmount" step="0.01" min="0" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+            </div>
+            <div class="form-group mb-4">
+                <label for="editCategory" class="block mb-2 font-medium">Category</label>
+                <select id="editCategory" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+                    <option value="Food">🍕 Food</option>
+                    <option value="Transport">🚗 Transport</option>
+                    <option value="Shopping">🛍️ Shopping</option>
+                    <option value="Entertainment">🎬 Entertainment</option>
+                    <option value="Bills">📋 Bills</option>
+                    <option value="Healthcare">🏥 Healthcare</option>
+                    <option value="Education">📚 Education</option>
+                    <option value="Other">📦 Other</option>
+                </select>
+            </div>
+            <div class="form-group mb-4">
+                <label for="editDescription" class="block mb-2 font-medium">Description</label>
+                <input type="text" id="editDescription" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+            </div>
+            <div class="form-group mb-6">
+                <label for="editDate" class="block mb-2 font-medium">Date</label>
+                <input type="date" id="editDate" class="w-full p-3 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-gray-200 transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-primary focus:ring-opacity-50">
+            </div>
+            <div class="flex gap-3 justify-end mt-5">
+                <button class="btn py-2 px-4 bg-gray-600 text-white rounded-lg cursor-pointer transition-all duration-300" onclick="closeEditModal()">Cancel</button>
+                <button class="btn py-2 px-4 bg-gradient-to-r from-primary to-secondary text-white rounded-lg cursor-pointer transition-all duration-300" onclick="saveEditedExpense()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    
+        <!-- // JavaScript code would go here
+        // This would be the same as in the original script.js file
+        // For brevity, I'm not including it in this conversion -->
+        <script src="script.js"></script>
+   
+</body>
+</html>
